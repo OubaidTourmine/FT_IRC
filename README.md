@@ -18,6 +18,14 @@ The server uses one non-blocking event loop driven by `poll()`. Incoming TCP dat
 - Optional `ircbot` bonus executable.
 
 
+### Connection capacity
+
+In an isolated Linux loopback benchmark ([tested revision `fb08eca`](https://github.com/OubaidTourmine/FT_IRC/commit/fb08ecaaff57475e5b120f2f9f4ec2e452af5250)), the server handled **16,380 simultaneous registered IRC clients**. All clients completed `PASS`, `NICK`, and `USER`, received the `001` welcome reply, and still answered `PING` with `PONG` after 30 seconds at full capacity. The 16,381st login timed out; once a client disconnected, a new one registered successfully.
+
+The limit was the Linux process's **16,384 open file descriptors** (`RLIMIT_NOFILE`), not a hardcoded client cap. Each client used one socket, and four descriptors were already in use: the listening socket, standard input, standard output, and standard error. With the limit set to 1,024, the same test reached 1,020 clients.
+
+This measures mostly idle connections established gradually, not login bursts or active channel-message throughput.
+
 ### Compilation
 
 `mandatory`
